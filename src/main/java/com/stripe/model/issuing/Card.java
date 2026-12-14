@@ -462,6 +462,13 @@ public class Card extends ApiResource implements HasId, MetadataStore<Card> {
     @SerializedName("eta")
     Long eta;
 
+    /**
+     * The most recent tracking event the carrier reported for the current shipment. Tracking events
+     * are carrier observations and do not change {@code status}. Null when unavailable.
+     */
+    @SerializedName("latest_tracking_event")
+    TrackingEvent latestTrackingEvent;
+
     /** Recipient name. */
     @SerializedName("name")
     String name;
@@ -505,6 +512,14 @@ public class Card extends ApiResource implements HasId, MetadataStore<Card> {
      */
     @SerializedName("status")
     String status;
+
+    /**
+     * Up to 50 of the most recent tracking events the carrier reported for the current shipment,
+     * newest first. Only returned when {@code shipping.tracking_events} is expanded. Not included
+     * in webhooks.
+     */
+    @SerializedName("tracking_events")
+    List<TrackingEvent> trackingEvents;
 
     /** A tracking number for a card shipment. */
     @SerializedName("tracking_number")
@@ -564,6 +579,57 @@ public class Card extends ApiResource implements HasId, MetadataStore<Card> {
        */
       @SerializedName("eori_number")
       String eoriNumber;
+    }
+
+    @Getter
+    @Setter
+    @EqualsAndHashCode(callSuper = false)
+    public static class TrackingEvent extends StripeObject {
+      /**
+       * What the carrier reported. This is an open enum, so new values can be added.
+       *
+       * <p>Currently one of {@code arrived_at_facility}, {@code delivery_inferred}, {@code
+       * departed_facility}, {@code out_for_delivery}, {@code processing}, or {@code received}.
+       *
+       * <p>{@code delivery_inferred} is inferred by USPS from geo-location. It does not confirm
+       * mailbox placement or recipient receipt.
+       */
+      @SerializedName("event_type")
+      String eventType;
+
+      /** Where the carrier reports the event occurred, when known. */
+      @SerializedName("location")
+      Location location;
+
+      /** Time at which the carrier reports the event occurred, in Unix seconds. */
+      @SerializedName("occurred_at")
+      Long occurredAt;
+
+      @Getter
+      @Setter
+      @EqualsAndHashCode(callSuper = false)
+      public static class Location extends StripeObject {
+        /** City of the carrier facility, when the carrier reports one. */
+        @SerializedName("city")
+        String city;
+
+        /** Two-letter country code (ISO 3166-1 alpha-2). */
+        @SerializedName("country")
+        String country;
+
+        /**
+         * ZIP or postal code of the carrier facility. For {@code delivery_inferred}, the
+         * destination postal code.
+         */
+        @SerializedName("postal_code")
+        String postalCode;
+
+        /**
+         * State, county, province, or region of the carrier facility, when the carrier reports one.
+         */
+        @SerializedName("state")
+        String state;
+      }
     }
   }
 
